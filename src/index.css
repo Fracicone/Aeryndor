@@ -1,0 +1,247 @@
+/* Import Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&family=Fira+Code:wght@300;400;500&display=swap');
+
+/* Tailwind directives */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Reset e base globale */
+@layer base {
+  :root {
+    --color-bg-deep: #0a0a0f;
+    --color-bg-card: #13131a;
+    --color-bg-elevated: #1a1a24;
+    --color-gold: #c9a84c;
+    --color-gold-light: #e0c070;
+    --color-crimson: #8b2500;
+    --color-parchment: #e8dcc8;
+    --color-muted: #9a9a8e;
+    --color-border: #2a2a35;
+    --sidebar-width: 260px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body, #root {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    background-color: var(--color-bg-deep);
+    color: var(--color-parchment);
+    font-family: 'Crimson Text', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Cinzel', serif;
+    color: var(--color-parchment);
+    letter-spacing: 0.05em;
+  }
+
+  /* Scrollbar personalizzata */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg-card);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gold);
+  }
+}
+
+@layer components {
+  /* Divisore decorativo con oro */
+  .divider-gold {
+    @apply border-t border-border-dark relative;
+  }
+
+  .divider-gold::after {
+    content: '✦';
+    @apply absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-gold bg-bg-card px-2 text-xs;
+  }
+
+  /* Card base */
+  .card {
+    @apply bg-bg-card border border-border-dark rounded-sm;
+  }
+
+  /* Bottone primario oro */
+  .btn-gold {
+    @apply bg-transparent border border-gold text-gold px-4 py-2 font-display text-sm
+           hover:bg-gold hover:text-bg-deep transition-all duration-200 rounded-sm
+           tracking-widest uppercase;
+  }
+
+  /* Badge categoria */
+  .badge {
+    @apply text-xs font-display tracking-widest uppercase px-2 py-0.5 rounded-sm;
+  }
+
+  /* Testo lore */
+  .lore-text {
+    @apply font-body text-parchment leading-relaxed;
+  }
+
+  .lore-text h1, .lore-text h2, .lore-text h3 {
+    @apply font-display text-gold mt-6 mb-3;
+  }
+
+  .lore-text p {
+    @apply mb-4 text-parchment/90;
+  }
+
+  .lore-text strong {
+    @apply text-gold font-semibold;
+  }
+
+  .lore-text em {
+    @apply text-parchment/80 italic;
+  }
+
+  .lore-text ul, .lore-text ol {
+    @apply pl-6 mb-4 space-y-1;
+  }
+
+  /* Fade in animazione pagina */
+  .animate-page {
+    animation: pageEnter 0.35s ease-out;
+  }
+
+  @keyframes pageEnter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Stagger animazione per elementi di griglia */
+  .stagger-grid > * {
+    opacity: 0;
+    animation: staggerIn 0.3s ease-out forwards;
+  }
+  .stagger-grid > *:nth-child(1)  { animation-delay:  0ms; }
+  .stagger-grid > *:nth-child(2)  { animation-delay: 40ms; }
+  .stagger-grid > *:nth-child(3)  { animation-delay: 80ms; }
+  .stagger-grid > *:nth-child(4)  { animation-delay:120ms; }
+  .stagger-grid > *:nth-child(5)  { animation-delay:160ms; }
+  .stagger-grid > *:nth-child(6)  { animation-delay:200ms; }
+  .stagger-grid > *:nth-child(7)  { animation-delay:240ms; }
+  .stagger-grid > *:nth-child(8)  { animation-delay:280ms; }
+  .stagger-grid > *:nth-child(n+9){ animation-delay:320ms; }
+
+  @keyframes staggerIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Shimmer skeleton */
+  @keyframes shimmer {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+}
+
+/* Override Leaflet per tema scuro */
+.leaflet-container {
+  background: #0a0a0f;
+  font-family: 'Crimson Text', serif;
+}
+
+.leaflet-popup-content-wrapper {
+  background: #13131a;
+  color: #e8dcc8;
+  border: 1px solid #2a2a35;
+  border-radius: 2px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+}
+
+.leaflet-popup-tip {
+  background: #13131a;
+}
+
+.leaflet-popup-content {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  color: #c9a84c;
+}
+
+.leaflet-control-zoom a {
+  background: #13131a !important;
+  color: #c9a84c !important;
+  border-color: #2a2a35 !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: #1a1a24 !important;
+  color: #e0c070 !important;
+}
+
+.leaflet-bar {
+  border: 1px solid #2a2a35 !important;
+  box-shadow: none !important;
+}
+
+/* ── Pin città sulla mappa ─────────────────────────────────────────── */
+
+/* Rimuove il box di default del DivIcon */
+.city-pin {
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  transition: transform 0.15s ease-out;
+}
+
+.city-pin--hover {
+  transform: translateY(-3px);
+  z-index: 1000 !important;
+}
+
+/* Tooltip nome città */
+.city-tooltip {
+  background: #13131a !important;
+  border: 1px solid #c9a84c40 !important;
+  border-radius: 2px !important;
+  color: #c9a84c !important;
+  font-family: 'Cinzel', serif !important;
+  font-size: 11px !important;
+  letter-spacing: 0.1em !important;
+  padding: 4px 10px !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.8) !important;
+  white-space: nowrap;
+}
+
+/* Rimuove l'ombra di default del tooltip */
+.city-tooltip::before {
+  display: none !important;
+}
+
+/* Immagine del continente */
+.continent-image {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+/* Posizione controlli zoom in basso a destra */
+.leaflet-bottom.leaflet-right {
+  bottom: 48px;
+  right: 12px;
+}

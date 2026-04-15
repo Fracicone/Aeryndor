@@ -1,0 +1,43 @@
+## Step 2 — Sistema di Autenticazione Admin
+
+L'app usa Supabase. L'utente admin è già stato creato manualmente su Supabase Dashboard (Authentication → Users). Esiste un UNICO account admin condiviso da tutto il party.
+
+### Cosa devi implementare
+
+#### 1. Pagina di Login
+- Crea una pagina /login con un form semplice: email + password + bottone "Accedi"
+- Stile coerente con il tema scuro fantasy dell'app (stessi font, colori, atmosfera)
+- Se il login fallisce, mostra un messaggio di errore chiaro
+- Se il login ha successo, redirect alla Home Page
+- NO registrazione — l'account si crea solo da Supabase Dashboard
+
+#### 2. Gestione sessione
+- Usa supabase.auth.signInWithPassword() per il login
+- Usa supabase.auth.signOut() per il logout
+- Usa supabase.auth.onAuthStateChange() per mantenere la sessione attiva anche dopo refresh della pagina
+- Crea un hook `useAuth()` che espone: user, isAuthenticated, login(), logout(), loading
+
+#### 3. Bottone Login/Logout nella sidebar
+- Se l'utente NON è loggato: mostra la voce "🔐 Accedi" in fondo alla sidebar (sopra o al posto di "Admin" se esiste già). Click → vai a /login
+- Se l'utente È loggato: mostra "🔓 Logout" in fondo alla sidebar. Click → esegue logout e resta sulla pagina corrente
+
+#### 4. UI condizionale (predisposizione per Step 3)
+Quando l'utente è autenticato, mostra questi elementi aggiuntivi nell'interfaccia (per ora come placeholder non funzionanti):
+- Nella pagina di ogni CITTÀ: un bottone "✏️ Modifica" accanto al titolo
+- Nella pagina di ogni NPC: un bottone "✏️ Modifica" accanto al titolo
+- Nella lista città: un bottone "+ Nuova Città"
+- Nella lista personaggi di una città: un bottone "+ Nuovo Personaggio"
+- Nelle pagine lore: un bottone "✏️ Modifica" per ogni articolo e un bottone "+ Nuovo Articolo"
+- Ogni bottone placeholder al click mostra un alert("Funzionalità in arrivo!")
+
+Quando l'utente NON è autenticato questi bottoni NON devono essere visibili.
+
+#### 5. Protezione route
+- NON servono route protette — tutto è leggibile da tutti
+- La pagina /login è accessibile solo se NON sei già loggato (se sei loggato e vai su /login, redirect alla home)
+
+### Vincoli
+- Non modificare le RLS policy di Supabase — sono già configurate (SELECT per tutti, INSERT/UPDATE/DELETE solo per autenticati)
+- Non creare un sistema di ruoli — c'è un solo tipo di utente (admin)
+- Non implementare ancora i form di editing — solo i bottoni placeholder
+- Lo stile dei bottoni di modifica deve essere discreto (icona piccola, colore oro, opacità ridotta) per non rovinare l'esperienza di lettura
