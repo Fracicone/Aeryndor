@@ -119,8 +119,8 @@ export default function App() {
                   <Route path="characters" element={<AllNPCsPage />} />
 
                   {/* Lore */}
-                  <Route path="lore/:category"            element={<LorePage />} />
-                  <Route path="lore/:category/:articleId" element={<LoreArticlePage />} />
+                  <Route path="lore/:sectionId"                       element={<LorePage />} />
+                  <Route path="lore/:sectionId/:articleId"            element={<LoreArticlePage />} />
 
                   {/* Ricerca */}
                   <Route path="search" element={<SearchResultsPage />} />

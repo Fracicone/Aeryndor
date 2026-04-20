@@ -3,17 +3,22 @@
  * Stesso layout di NPCPage ma con breadcrumb Gilda.
  */
 
+import { useState }         from 'react'
 import { Link, useParams }  from 'react-router-dom'
 import { Breadcrumb }        from '@/components/layout/Breadcrumb'
 import { Badge }             from '@/components/ui/Badge'
 import { NPCPageSkeleton }   from '@/components/ui/Skeleton'
+import { NPCFormModal }      from '@/components/forms/NPCFormModal'
 import { useNPC }            from '@/hooks/useWorldData'
 import { useDocumentTitle }  from '@/hooks/useDocumentTitle'
-import { MarkdownContent }   from '@/components/ui/MarkdownContent'
+import { useAuth }           from '@/hooks/useAuth'
+import { ContentDisplay }    from '@/components/ui/MarkdownContent'
 
 export function GuildMemberPage() {
   const { npcId }                       = useParams<{ npcId: string }>()
   const { npc, isLoading, error }       = useNPC(npcId)
+  const { isAuthenticated }             = useAuth()
+  const [editOpen, setEditOpen]         = useState(false)
   useDocumentTitle(npc?.name)
 
   if (isLoading) return <NPCPageSkeleton />
@@ -25,6 +30,9 @@ export function GuildMemberPage() {
 
   return (
     <div className="min-h-full animate-page">
+
+      {/* Modale modifica membro */}
+      <NPCFormModal isOpen={editOpen} onClose={() => setEditOpen(false)} npc={npc} />
 
       {/* ── Breadcrumb ───────────────────────────────────────────────────── */}
       <div className="px-6 pt-6 pb-0">
@@ -59,9 +67,25 @@ export function GuildMemberPage() {
 
         {/* Scheda */}
         <div className="flex-1 min-w-0">
-          <h1 className="font-display text-3xl lg:text-4xl text-gold tracking-wide leading-tight">
-            {npc.name}
-          </h1>
+          <div className="flex items-center gap-3">
+            <h1 className="font-display text-3xl lg:text-4xl text-gold tracking-wide leading-tight">
+              {npc.name}
+            </h1>
+            {isAuthenticated && (
+              <button
+                onClick={() => setEditOpen(true)}
+                className="text-gold/40 hover:text-gold/80 text-xs font-body
+                           border border-gold/20 hover:border-gold/40 px-2 py-1
+                           rounded-sm transition-all duration-150 flex-shrink-0 self-center"
+              >
+                ✏️ Modifica
+              </button>
+            )}
+          </div>
+
+          {npc.role && (
+            <p className="mt-1 font-body text-sm text-gold/50 italic">{npc.role}</p>
+          )}
 
           <div className="flex flex-wrap items-center gap-2 mt-3">
             <Badge variant="gold">Gilda dei Frammenti</Badge>
@@ -74,7 +98,7 @@ export function GuildMemberPage() {
           </div>
 
           {hasDescription ? (
-            <MarkdownContent content={npc.description!} />
+            <ContentDisplay content={npc.description!} />
           ) : (
             <p className="font-body text-muted/50 italic">
               Nessuna scheda disponibile per questo membro.

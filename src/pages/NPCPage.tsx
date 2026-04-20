@@ -4,19 +4,22 @@
  * Mobile: stack verticale.
  */
 
+import { useState }         from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Breadcrumb }       from '@/components/layout/Breadcrumb'
 import { Badge }            from '@/components/ui/Badge'
 import { NPCPageSkeleton }  from '@/components/ui/Skeleton'
+import { NPCFormModal }     from '@/components/forms/NPCFormModal'
 import { useNPC }           from '@/hooks/useWorldData'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useAuth }          from '@/hooks/useAuth'
-import { MarkdownContent }  from '@/components/ui/MarkdownContent'
+import { ContentDisplay }   from '@/components/ui/MarkdownContent'
 
 export function NPCPage() {
   const { cityId, npcId }       = useParams<{ cityId: string; npcId: string }>()
   const { npc, city, isLoading, error } = useNPC(npcId)
   const { isAuthenticated }     = useAuth()
+  const [editOpen, setEditOpen] = useState(false)
   useDocumentTitle(npc?.name)
 
   if (isLoading) return <NPCPageSkeleton />
@@ -33,6 +36,9 @@ export function NPCPage() {
 
   return (
     <div className="min-h-full animate-page">
+
+      {/* Modale modifica NPC */}
+      <NPCFormModal isOpen={editOpen} onClose={() => setEditOpen(false)} npc={npc} />
 
       {/* ── Header breadcrumb ─────────────────────────────────────────────── */}
       <div className="px-6 pt-6 pb-0">
@@ -67,7 +73,7 @@ export function NPCPage() {
             </h1>
             {isAuthenticated && (
               <button
-                onClick={() => alert('Funzionalità in arrivo!')}
+                onClick={() => setEditOpen(true)}
                 className="text-gold/40 hover:text-gold/80 text-xs font-body
                            border border-gold/20 hover:border-gold/40 px-2 py-1
                            rounded-sm transition-all duration-150 flex-shrink-0 self-center"
@@ -76,6 +82,11 @@ export function NPCPage() {
               </button>
             )}
           </div>
+
+          {/* Ruolo breve */}
+          {npc.role && (
+            <p className="mt-1 font-body text-sm text-gold/50 italic">{npc.role}</p>
+          )}
 
           {/* Badge gruppo + città */}
           <div className="flex flex-wrap items-center gap-2 mt-3">
@@ -102,7 +113,7 @@ export function NPCPage() {
 
           {/* Descrizione */}
           {hasDescription ? (
-            <MarkdownContent content={npc.description!} />
+            <ContentDisplay content={npc.description!} />
           ) : (
             <p className="font-body text-muted/50 italic">
               Nessuna scheda disponibile per questo personaggio.

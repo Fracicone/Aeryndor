@@ -3,26 +3,31 @@
  * Tabs: Diario della Gilda | Membri | Extra
  */
 
-import { useState } from 'react'
-import { Link }            from 'react-router-dom'
-import { Breadcrumb }      from '@/components/layout/Breadcrumb'
-import { Tabs }            from '@/components/ui/Tabs'
-import { NPCCard }         from '@/components/entities/NPCCard'
+import { useState }           from 'react'
+import { Breadcrumb }         from '@/components/layout/Breadcrumb'
+import { Tabs }               from '@/components/ui/Tabs'
+import { GuildDiaryTab }      from '@/components/guild/GuildDiaryTab'
+import { GuildMembersTab }    from '@/components/guild/GuildMembersTab'
+import { GuildExtraTab }      from '@/components/guild/GuildExtraTab'
 import { useGuildDiary, useGuildMembers } from '@/hooks/useWorldData'
-import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import type { GuildDiaryEntry } from '@/types'
+import { useWorldStore }      from '@/stores/world-store'
+import { useDocumentTitle }   from '@/hooks/useDocumentTitle'
+import { useAuth }            from '@/hooks/useAuth'
 
 type TabId = 'diary' | 'members' | 'extra'
-
-// ── Componente principale ─────────────────────────────────────────────────────
 
 export function GildaPage() {
   const { entries, isLoading: loadingDiary } = useGuildDiary()
   const { members, isLoading: loadingNpcs  } = useGuildMembers()
+  const { extraContent }                     = useWorldStore()
+  const { isAuthenticated }                  = useAuth()
   const [activeTab, setActiveTab]            = useState<TabId>('diary')
   useDocumentTitle('Gilda dei Frammenti')
 
   const isLoading = loadingDiary || loadingNpcs
+
+  // Extra senza cityId e senza sectionId appartengono alla Gilda
+  const guildExtra = extraContent.filter(e => !e.cityId && !e.sectionId)
 
   const tabs: Array<{ id: TabId; label: string; icon: string }> = [
     { id: 'diary',   label: entries.length > 0 ? `Diario (${entries.length})` : 'Diario della Gilda', icon: '📓' },
@@ -63,83 +68,10 @@ export function GildaPage() {
 
       {/* ── Contenuto ───────────────────────────────────────────────────── */}
       <div className="flex-1 px-6 py-5 overflow-y-auto">
-        {activeTab === 'diary'   && <DiaryTab entries={entries} />}
-        {activeTab === 'members' && <MembersTab members={members} />}
-        {activeTab === 'extra'   && <ExtraTab />}
+        {activeTab === 'diary'   && <GuildDiaryTab   entries={entries}  isAuthenticated={isAuthenticated} />}
+        {activeTab === 'members' && <GuildMembersTab members={members}  isAuthenticated={isAuthenticated} />}
+        {activeTab === 'extra'   && <GuildExtraTab   extraContent={guildExtra} isAuthenticated={isAuthenticated} />}
       </div>
-    </div>
-  )
-}
-
-// ── Tab Diario ─────────────────────────────────────────────────────────────────
-
-function DiaryTab({ entries }: { entries: GuildDiaryEntry[] }) {
-  if (entries.length === 0) {
-    return <EmptyState icon="📓" message="Nessuna voce nel diario ancora registrata." />
-  }
-
-  return (
-    <div className="max-w-2xl space-y-3">
-      {entries.map(entry => (
-        <Link
-          key={entry.id}
-          to={`/gilda-dei-frammenti/diario/${entry.id}`}
-          className="card p-4 flex items-center gap-4
-                     hover:border-gold/30 transition-all duration-150 group
-                     hover:shadow-[0_4px_20px_rgba(201,168,76,0.06)]"
-        >
-          <div className="flex-shrink-0 w-10 h-10 rounded-sm bg-gold/5
-                          border border-gold/20 flex items-center justify-center">
-            <span className="text-lg opacity-60">📓</span>
-          </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-display text-parchment text-base tracking-wide
-                           group-hover:text-gold transition-colors truncate">
-              {entry.title}
-            </h3>
-          </div>
-          <span className="text-muted/20 group-hover:text-gold/40
-                           transition-colors text-lg flex-shrink-0">›</span>
-        </Link>
-      ))}
-    </div>
-  )
-}
-
-// ── Tab Membri ─────────────────────────────────────────────────────────────────
-
-function MembersTab({ members }: { members: ReturnType<typeof useGuildMembers>['members'] }) {
-  if (members.length === 0) {
-    return <EmptyState icon="👥" message="Nessun membro registrato nella Gilda." />
-  }
-
-  return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 stagger-grid">
-      {members.map(npc => (
-        <NPCCard
-          key={npc.id}
-          npc={npc}
-          cityId={npc.cityId}
-          customTo={`/gilda-dei-frammenti/membri/${npc.id}`}
-        />
-      ))}
-    </div>
-  )
-}
-
-// ── Tab Extra ──────────────────────────────────────────────────────────────────
-
-function ExtraTab() {
-  return <EmptyState icon="🗃️" message="Nessun contenuto extra disponibile." />
-}
-
-// ── Stato vuoto ────────────────────────────────────────────────────────────────
-
-function EmptyState({ icon, message }: { icon: string; message: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-      <span className="text-4xl opacity-30">{icon}</span>
-      <p className="font-body text-muted/50 text-sm max-w-xs">{message}</p>
     </div>
   )
 }

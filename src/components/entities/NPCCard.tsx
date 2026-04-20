@@ -2,6 +2,7 @@
  * Card di un NPC per la griglia nella pagina città.
  * Mostra ritratto (o iniziali fallback), nome, gruppo opzionale.
  * Click → naviga alla pagina NPC.
+ * Se onEdit/onDelete sono passati, mostra bottoni hover sull'immagine.
  */
 
 import { Link } from 'react-router-dom'
@@ -15,9 +16,15 @@ interface NPCCardProps {
   basePath?: string
   /** Sovrascrive completamente l'URL di destinazione */
   customTo?: string
+  /** Callback apertura form modifica */
+  onEdit?:   (npc: NPC) => void
+  /** Callback apertura conferma eliminazione */
+  onDelete?: (npc: NPC) => void
 }
 
-export function NPCCard({ npc, cityId, basePath = 'city', customTo }: NPCCardProps) {
+export function NPCCard({ npc, cityId, basePath = 'city', customTo, onEdit, onDelete }: NPCCardProps) {
+  const hasActions = !!(onEdit || onDelete)
+
   return (
     <Link
       to={customTo ?? `/${basePath}/${cityId}/npc/${npc.id}`}
@@ -58,20 +65,55 @@ export function NPCCard({ npc, cityId, basePath = 'city', customTo }: NPCCardPro
           </div>
         )}
 
+        {/* Bottoni edit/delete: visibili al hover se i callback sono passati */}
+        {hasActions && (
+          <div className="absolute top-0 inset-x-0 flex justify-end gap-1 p-1
+                          opacity-0 group-hover:opacity-100 transition-opacity z-10">
+            {onEdit && (
+              <button
+                title="Modifica"
+                onClick={e => { e.preventDefault(); e.stopPropagation(); onEdit(npc) }}
+                className="w-6 h-6 flex items-center justify-center rounded-sm
+                           bg-bg-deep/80 hover:bg-gold/20 text-gold/70 hover:text-gold
+                           text-[11px] transition-colors"
+              >
+                ✏️
+              </button>
+            )}
+            {onDelete && (
+              <button
+                title="Elimina"
+                onClick={e => { e.preventDefault(); e.stopPropagation(); onDelete(npc) }}
+                className="w-6 h-6 flex items-center justify-center rounded-sm
+                           bg-bg-deep/80 hover:bg-crimson/30 text-parchment/50 hover:text-crimson
+                           text-[11px] transition-colors"
+              >
+                🗑️
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Overlay hover */}
         <div className="absolute inset-0 bg-gold/0 group-hover:bg-gold/5
                         transition-colors duration-200" />
       </div>
 
-      {/* Nome */}
+      {/* Nome e ruolo */}
       <div className="p-2.5 flex-1">
         <p className="font-display text-[12px] leading-tight tracking-wide
                       text-parchment group-hover:text-gold
                       transition-colors duration-150 line-clamp-2">
           {npc.name}
         </p>
-        {/* Descrizione breve solo se non ha ritratto */}
-        {!npc.portraitImageUrl && npc.description && (
+        {/* Ruolo breve sotto il nome */}
+        {npc.role && (
+          <p className="mt-0.5 font-body text-[10px] text-gold/50 line-clamp-1">
+            {npc.role}
+          </p>
+        )}
+        {/* Descrizione breve solo se non ha ritratto e non ha ruolo */}
+        {!npc.portraitImageUrl && !npc.role && npc.description && (
           <p className="mt-1 font-body text-[11px] text-muted/50 line-clamp-2">
             {npc.description.slice(0, 60)}…
           </p>

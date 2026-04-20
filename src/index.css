@@ -245,3 +245,145 @@
   bottom: 48px;
   right: 12px;
 }
+
+/* ── Rich Text Editor ────────────────────────────────────────────────── */
+
+/* Placeholder Tiptap */
+.rte-content .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #9a9a8e;
+  pointer-events: none;
+  height: 0;
+}
+
+.rte-content .ProseMirror {
+  outline: none;
+}
+
+/* Stili condivisi tra editor e visualizzazione (rte-content-view) */
+.rte-content .ProseMirror p,
+.rte-content-view p {
+  color: #e8dcc8;
+  line-height: 1.6;
+  margin-bottom: 0.6rem;
+}
+
+.rte-content .ProseMirror h1,
+.rte-content-view h1 {
+  font-family: 'Cinzel', serif;
+  font-size: 1.65rem;
+  color: #c9a84c;
+  margin-top: 1.4rem;
+  margin-bottom: 0.45rem;
+}
+
+.rte-content .ProseMirror h2,
+.rte-content-view h2 {
+  font-family: 'Cinzel', serif;
+  font-size: 1.3rem;
+  color: #c9a84c;
+  margin-top: 1.2rem;
+  margin-bottom: 0.4rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid rgba(201,168,76,0.25);
+}
+
+.rte-content .ProseMirror h3,
+.rte-content-view h3 {
+  font-family: 'Cinzel', serif;
+  font-size: 1.05rem;
+  color: #c9a84c;
+  margin-top: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.rte-content .ProseMirror strong,
+.rte-content-view strong {
+  font-weight: 600;
+  color: #e8dcc8;
+}
+
+.rte-content .ProseMirror em,
+.rte-content-view em {
+  font-style: italic;
+  color: rgba(232,220,200,0.8);
+}
+
+.rte-content .ProseMirror u,
+.rte-content-view u {
+  text-decoration: underline;
+}
+
+.rte-content .ProseMirror s,
+.rte-content-view s {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.rte-content .ProseMirror ul,
+.rte-content-view ul {
+  list-style: none;
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.rte-content .ProseMirror ul li,
+.rte-content-view ul li {
+  position: relative;
+  line-height: 1.6;
+  margin-bottom: 0.2rem;
+  color: rgba(232,220,200,0.9);
+}
+
+.rte-content .ProseMirror ul li::before,
+.rte-content-view ul li::before {
+  content: '›';
+  color: rgba(201,168,76,0.6);
+  position: absolute;
+  left: -1rem;
+  font-size: 1rem;
+}
+
+.rte-content .ProseMirror ol,
+.rte-content-view ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.rte-content .ProseMirror ol li,
+.rte-content-view ol li {
+  line-height: 1.6;
+  margin-bottom: 0.2rem;
+  color: rgba(232,220,200,0.9);
+}
+
+.rte-content .ProseMirror ol li::marker,
+.rte-content-view ol li::marker {
+  color: rgba(201,168,76,0.5);
+}
+
+.rte-content .ProseMirror blockquote,
+.rte-content-view blockquote {
+  border-left: 2px solid rgba(201,168,76,0.5);
+  padding-left: 1rem;
+  padding-top: 0.1rem;
+  padding-bottom: 0.1rem;
+  margin: 0.5rem 0;
+  font-style: italic;
+  color: #d4c5a0;
+}
+
+.rte-content .ProseMirror a,
+.rte-content-view a {
+  color: #c9a84c;
+  text-decoration: underline;
+  text-decoration-color: rgba(201,168,76,0.35);
+  transition: color 0.15s;
+}
+
+.rte-content .ProseMirror a:hover,
+.rte-content-view a:hover {
+  color: #e0c070;
+}

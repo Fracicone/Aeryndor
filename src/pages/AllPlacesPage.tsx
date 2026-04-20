@@ -3,15 +3,37 @@
  * Layout identico ad AllCitiesPage, link a /altri-luoghi/:id.
  */
 
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Breadcrumb }       from '@/components/layout/Breadcrumb'
 import { CityGridSkeleton } from '@/components/ui/Skeleton'
+import { CityFormModal }    from '@/components/forms/CityFormModal'
+import { ConfirmModal }     from '@/components/ui/ConfirmModal'
 import { usePlaces }        from '@/hooks/useWorldData'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useAuth }          from '@/hooks/useAuth'
+import { useWorldStore }    from '@/stores/world-store'
+import type { City } from '@/types'
 
 export function AllPlacesPage() {
   const { places, isLoading, error } = usePlaces()
+  const { isAuthenticated }          = useAuth()
+  const { deletePlace }              = useWorldStore()
+  const [newPlaceOpen, setNewPlaceOpen]     = useState(false)
+  const [deleteTarget, setDeleteTarget]     = useState<City | null>(null)
+  const [isDeleting, setIsDeleting]         = useState(false)
   useDocumentTitle('Altri Luoghi')
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return
+    setIsDeleting(true)
+    try {
+      await deletePlace(deleteTarget.id)
+      setDeleteTarget(null)
+    } finally {
+      setIsDeleting(false)
+    }
+  }
 
   if (isLoading) {
     return (
@@ -27,6 +49,16 @@ export function AllPlacesPage() {
 
   return (
     <div className="p-6 max-w-4xl animate-page">
+      <CityFormModal isOpen={newPlaceOpen} onClose={() => setNewPlaceOpen(false)} defaultLocationType="place" />
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        title="Elimina luogo"
+        message={`Sei sicuro di voler eliminare "${deleteTarget?.name}"? Verranno eliminati anche tutti i personaggi e i contenuti extra associati.`}
+        confirmLabel="Sì, elimina"
+        isLoading={isDeleting}
+      />
       <Breadcrumb items={[{ label: 'Mondo', to: '/' }, { label: 'Altri Luoghi' }]} />
 
       <div className="flex items-baseline gap-3 mt-4 mb-6">
@@ -36,6 +68,16 @@ export function AllPlacesPage() {
         <span className="font-body text-muted text-sm">
           {places.length} {places.length === 1 ? 'luogo' : 'luoghi'}
         </span>
+        {isAuthenticated && (
+          <button
+            onClick={() => setNewPlaceOpen(true)}
+            className="text-gold/40 hover:text-gold/80 text-xs font-body
+                       border border-gold/20 hover:border-gold/40 px-2 py-1
+                       rounded-sm transition-all duration-150 ml-2"
+          >
+            + Nuovo Luogo
+          </button>
+        )}
       </div>
 
       {places.length === 0 ? (
@@ -52,7 +94,7 @@ export function AllPlacesPage() {
               key={place.id}
               to={`/altri-luoghi/${place.id}`}
               className="card p-4 hover:border-gold/30 transition-all duration-150
-                         group flex gap-4 hover:shadow-[0_4px_20px_rgba(201,168,76,0.06)]"
+                         group relative flex gap-4 hover:shadow-[0_4px_20px_rgba(201,168,76,0.06)]"
             >
               {/* Immagine luogo */}
               {place.mapImageUrl ? (
@@ -89,6 +131,20 @@ export function AllPlacesPage() {
 
               <span className="self-center text-muted/20 group-hover:text-gold/40
                                transition-colors text-lg flex-shrink-0">›</span>
+
+              {/* Bottone elimina (hover, solo autenticati) */}
+              {isAuthenticated && (
+                <button
+                  onClick={e => { e.preventDefault(); e.stopPropagation(); setDeleteTarget(place) }}
+                  title="Elimina luogo"
+                  className="absolute top-2 right-8 w-6 h-6 flex items-center justify-center
+                             rounded-sm bg-bg-deep/80 hover:bg-crimson/30 text-parchment/50
+                             hover:text-crimson text-[11px] transition-colors
+                             opacity-0 group-hover:opacity-100"
+                >
+                  🗑️
+                </button>
+              )}
             </Link>
           ))}
         </div>

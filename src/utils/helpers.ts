@@ -2,8 +2,6 @@
  * Funzioni di utilità generali per Aeryndor World Explorer.
  */
 
-import type { LoreCategory } from '@/types'
-
 /** Genera un ID slug da un nome (lowercase, trattini, no accenti) */
 export function slugify(name: string): string {
   return name
@@ -22,7 +20,7 @@ export function truncate(text: string, maxLength: number): string {
   return text.slice(0, maxLength).trimEnd() + '…'
 }
 
-/** Formatta il testo grezzo di un docx per la visualizzazione (rimuove righe vuote eccessive) */
+/** Formatta il testo grezzo di un docx per la visualizzazione */
 export function formatDocxText(raw: string): string {
   return raw
     .split('\n')
@@ -32,36 +30,10 @@ export function formatDocxText(raw: string): string {
     .trim()
 }
 
-/** Etichetta leggibile per una categoria lore */
-export function loreCategoryLabel(category: LoreCategory): string {
-  const labels: Record<LoreCategory, string> = {
-    'calendario':          'Calendario',
-    'cosmologia':          'Cosmologia',
-    'geografia':           'Geografia',
-    'gilda-dei-frammenti': 'Gilda dei Frammenti',
-    'storia':              'La Storia',
-    'religione':           'Religione',
-  }
-  return labels[category] ?? category
-}
-
-/** Icona emoji per una categoria lore */
-export function loreCategoryIcon(category: LoreCategory): string {
-  const icons: Record<LoreCategory, string> = {
-    'calendario':          '📅',
-    'cosmologia':          '🌌',
-    'geografia':           '🗺️',
-    'gilda-dei-frammenti': '⚔️',
-    'storia':              '📖',
-    'religione':           '🕯️',
-  }
-  return icons[category] ?? '📄'
-}
-
 /** Restituisce le iniziali di un nome (es. "Azza (regina drift)" → "AR") */
 export function initials(name: string): string {
   return name
-    .replace(/\(.*?\)/g, '') // rimuove parentesi
+    .replace(/\(.*?\)/g, '')
     .trim()
     .split(/\s+/)
     .slice(0, 2)

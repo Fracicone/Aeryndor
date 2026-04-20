@@ -7,12 +7,10 @@ import { Breadcrumb }       from '@/components/layout/Breadcrumb'
 import { CityGridSkeleton } from '@/components/ui/Skeleton'
 import { useWorldData }     from '@/hooks/useWorldData'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
-import { useAuth }          from '@/hooks/useAuth'
 import { truncate }         from '@/utils/helpers'
 
 export function AllCitiesPage() {
   const { cities, isLoading, error } = useWorldData()
-  const { isAuthenticated }          = useAuth()
   useDocumentTitle('Città')
 
   // Mostra solo le città vere: esclude per locationType e per ID legacy 'altri-luoghi'
@@ -41,16 +39,6 @@ export function AllCitiesPage() {
         <span className="font-body text-muted text-sm">
           {trueCities.length} città
         </span>
-        {isAuthenticated && (
-          <button
-            onClick={() => alert('Funzionalità in arrivo!')}
-            className="text-gold/40 hover:text-gold/80 text-xs font-body
-                       border border-gold/20 hover:border-gold/40 px-2 py-1
-                       rounded-sm transition-all duration-150 ml-2"
-          >
-            + Nuova Città
-          </button>
-        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 stagger-grid">

@@ -3,17 +3,22 @@
  * Mostra titolo + contenuto markdown con navigazione prev/next.
  */
 
-import { Link, useParams } from 'react-router-dom'
-import { Breadcrumb }       from '@/components/layout/Breadcrumb'
-import { MarkdownContent }  from '@/components/ui/MarkdownContent'
-import { FullPageLoader }   from '@/components/ui/LoadingSpinner'
+import { useState }             from 'react'
+import { Link, useParams }      from 'react-router-dom'
+import { Breadcrumb }           from '@/components/layout/Breadcrumb'
+import { ContentDisplay }       from '@/components/ui/MarkdownContent'
+import { FullPageLoader }       from '@/components/ui/LoadingSpinner'
+import { GuildDiaryFormModal }  from '@/components/forms/GuildDiaryFormModal'
 import { useGuildDiary, useGuildDiaryEntry } from '@/hooks/useWorldData'
-import { useDocumentTitle }  from '@/hooks/useDocumentTitle'
+import { useDocumentTitle }     from '@/hooks/useDocumentTitle'
+import { useAuth }              from '@/hooks/useAuth'
 
 export function GuildDiaryEntryPage() {
   const { entryId }                         = useParams<{ entryId: string }>()
   const { entry, isLoading, error }         = useGuildDiaryEntry(entryId)
   const { entries }                         = useGuildDiary()
+  const { isAuthenticated }                 = useAuth()
+  const [editOpen, setEditOpen]             = useState(false)
   useDocumentTitle(entry?.title)
 
   if (isLoading) return <FullPageLoader label="Caricamento diario…" />
@@ -28,6 +33,8 @@ export function GuildDiaryEntryPage() {
   return (
     <div className="min-h-full animate-page">
 
+      <GuildDiaryFormModal isOpen={editOpen} onClose={() => setEditOpen(false)} entry={entry} />
+
       {/* ── Header ─────────────────────────────────────────────────────── */}
       <div className="px-6 pt-6 pb-4">
         <Breadcrumb items={[
@@ -36,9 +43,21 @@ export function GuildDiaryEntryPage() {
           { label: entry.title                                            },
         ]} />
 
-        <h1 className="mt-3 font-display text-3xl text-gold tracking-wide leading-tight">
-          {entry.title}
-        </h1>
+        <div className="mt-3 flex items-center gap-3">
+          <h1 className="font-display text-3xl text-gold tracking-wide leading-tight">
+            {entry.title}
+          </h1>
+          {isAuthenticated && (
+            <button
+              onClick={() => setEditOpen(true)}
+              className="text-gold/40 hover:text-gold/80 text-xs font-body
+                         border border-gold/20 hover:border-gold/40 px-2 py-1
+                         rounded-sm transition-all duration-150 flex-shrink-0 self-center"
+            >
+              ✏️ Modifica
+            </button>
+          )}
+        </div>
 
         {/* Divisore decorativo */}
         <div className="flex items-center gap-3 mt-4">
@@ -49,7 +68,7 @@ export function GuildDiaryEntryPage() {
 
       {/* ── Contenuto ───────────────────────────────────────────────────── */}
       <div className="px-6 pb-6 max-w-2xl">
-        <MarkdownContent content={entry.content} />
+        <ContentDisplay content={entry.content} />
       </div>
 
       {/* ── Navigazione prev / next ─────────────────────────────────────── */}

@@ -291,3 +291,18 @@ export function MarkdownContent({ content, className = '' }: MarkdownContentProp
     </div>
   )
 }
+
+// ── ContentDisplay ────────────────────────────────────────────────────────────
+// Renderizza HTML (da RichTextEditor) o markdown (contenuti importati da docx).
+
+export function ContentDisplay({ content, className = '' }: MarkdownContentProps) {
+  if (/^\s*</.test(content)) {
+    return (
+      <div
+        className={`rte-content-view font-body text-parchment text-base leading-relaxed ${className}`}
+        dangerouslySetInnerHTML={{ __html: content }}
+      />
+    )
+  }
+  return <MarkdownContent content={content} className={className} />
+}
